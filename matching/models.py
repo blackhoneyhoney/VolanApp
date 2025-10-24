@@ -1,4 +1,5 @@
 from django.db import models
+from users.models import User
 
 
 class Match(models.Model):
@@ -17,9 +18,9 @@ class Match(models.Model):
         ('job', 'Job'),
     ]
 
-    user_from = models.ForeignKey('users.User', on_delete=models.CASCADE, related_name='sent_matches')
-    user_to = models.ForeignKey('users.User', on_delete=models.CASCADE, related_name='received_matches')
-    match_score = models.FloatField()  # ML score 0-1
+    user_from = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_matches')
+    user_to = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_matches')
+    match_score = models.FloatField()
     skill_match_score = models.FloatField(null=True, blank=True)
     interest_match_score = models.FloatField(null=True, blank=True)
     goal_match_score = models.FloatField(null=True, blank=True)

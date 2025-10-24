@@ -1,7 +1,7 @@
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from users.models import User, UserSkill, UserInterest
+from users.models import User
 
 
 class MLMatcher:
@@ -10,7 +10,6 @@ class MLMatcher:
         self.interest_vectorizer = TfidfVectorizer()
 
     def calculate_compatibility(self, user1, user2, context='friendship'):
-
         skill_similarity = self._calculate_skill_similarity(user1, user2)
         interest_similarity = self._calculate_interest_similarity(user1, user2)
         goal_similarity = self._calculate_goal_similarity(user1, user2, context)
@@ -60,18 +59,18 @@ class MLMatcher:
             return 0.0
 
     def _calculate_goal_similarity(self, user1, user2, context):
-        user1_goals = set(user1.interests.values_list('name', flat=True))
-        user2_goals = set(user2.interests.values_list('name', flat=True))
+        user1_interests = set(user1.interests.values_list('name', flat=True))
+        user2_interests = set(user2.interests.values_list('name', flat=True))
 
-        if context in user1_goals and context in user2_goals:
+        if context in user1_interests and context in user2_interests:
             return 1.0
-        elif context in user1_goals or context in user2_goals:
+        elif context in user1_interests or context in user2_interests:
             return 0.5
         return 0.0
 
     def _calculate_location_similarity(self, user1, user2):
-        if user1.latitude and user1.longitude and user2.latitude and user2.longitude:
-            if user1.location == user2.location:
+        if user1.location and user2.location:
+            if user1.location.lower() == user2.location.lower():
                 return 1.0
         return 0.5
 
@@ -100,14 +99,22 @@ class MLMatcher:
 
             if scores['total_score'] > 0.3:
                 recommendations.append({
-                    'user': potential_match,
+                    'user': {
+                        'id': potential_match.id,
+                        'first_name': potential_match.first_name,
+                        'last_name': potential_match.last_name,
+                        'avatar': potential_match.avatar.url if potential_match.avatar else None,
+                        'description': potential_match.description,
+                        'skills': list(potential_match.skills.values('name', 'level')),
+                        'interests': list(potential_match.interests.values('name', 'category'))
+                    },
                     'scores': scores,
-                    'reasons': self._get_match_reasons(user, potential_match, scores)
+                    'reasons': self._get_match_reasons(scores)
                 })
 
         return sorted(recommendations, key=lambda x: x['scores']['total_score'], reverse=True)[:limit]
 
-    def _get_match_reasons(self, user1, user2, scores):
+    def _get_match_reasons(self, scores):
         reasons = []
         if scores['skill_score'] > 0.6:
             reasons.append("Схожие навыки")

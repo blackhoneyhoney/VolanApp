@@ -3,8 +3,6 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .services import MLMatcher
 from .models import Match
-from .serializers import MatchSerializer
-
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -18,7 +16,7 @@ def get_recommendations(request):
     for rec in recommendations:
         Match.objects.update_or_create(
             user_from=request.user,
-            user_to=rec['user'],
+            user_to_id=rec['user']['id'],
             match_context=context,
             defaults={
                 'match_score': rec['scores']['total_score'],
@@ -31,7 +29,6 @@ def get_recommendations(request):
         )
 
     return Response(recommendations)
-
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
