@@ -43,8 +43,8 @@ INSTALLED_APPS = [
 
     #'rest_framework',
     #'corsheaders',
-    #'channels',
 
+    'users',
     'users.apps.UsersConfig',
     'matching',
     'chat',
@@ -97,7 +97,7 @@ DATABASES = {
         'NAME': 'social_platform',
         'USER': 'admin',
         'PASSWORD': 'Q-foiyn7_$YmY',
-        'HOST': '127.0.0.1',
+        'HOST': 'localhost',
         'PORT': '3306',
         'OPTIONS': {
             'charset': 'utf8mb4',
