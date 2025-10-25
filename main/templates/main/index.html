@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volan - общение, знакомства и карьера</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'main/css/volan.css' %}">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-comments"></i>
+                    Volan
+                </div>
+
+                <div class="auth-buttons">
+                    <a href="{% url 'login-page' %}" class="btn btn-login">Войти</a>
+                    <a href="{% url 'login-page' %}" class="btn btn-register">Регистрация</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Общайтесь, знакомьтесь, развивайте карьеру</h1>
+                <p>Volan — это универсальная платформа для общения, поиска новых знакомств и карьерных возможностей. Присоединяйтесь к сообществу единомышленников!</p>
+                <div class="hero-buttons">
+                    <a href="{% url 'login-page' %}" class="btn-hero btn-primary">
+                        <i class="fas fa-rocket"></i>
+                        Начать сейчас
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Почему выбирают Volan</h2>
+                <p>Уникальная платформа, объединяющая возможности для общения, знакомств и карьерного роста</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comment-dots"></i>
+                    </div>
+                    <h3>Живое общение</h3>
+                    <p>Текстовые каналы и сообщества по интересам для комфортного общения</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3>Умные рекомендации</h3>
+                    <p>Алгоритмы подбора на основе общих интересов, ценностей и карьерных устремлений</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3>Карьерный рост</h3>
+                    <p>Поиск работы, стажировок и менторства в сообществе профессионалов</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <div class="container">
+            <div class="section-title">
+                <h2>Как это работает</h2>
+                <p>Всего 4 простых шага к новым возможностям</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Создайте профиль</h3>
+                    <p>Расскажите о себе, своих интересах и карьерных целях</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Найдите сообщества</h3>
+                    <p>Присоединяйтесь к группам по интересам и профессиональным сообществам</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Общайтесь и знакомьтесь</h3>
+                    <p>Участвуйте в беседах, находите новых друзей и единомышленников</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Развивайте карьеру</h3>
+                    <p>Ищите работу, находите менторов и развивайте профессиональные навыки</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Sections -->
+    <section class="platform-sections">
+        <div class="container">
+            <div class="section-title">
+                <h2>Возможности платформы</h2>
+                <p>Три основных направления для вашего развития</p>
+            </div>
+            <div class="sections-grid">
+                <div class="section-card">
+                    <div class="card-header">
+                        <i class="fas fa-users"></i>
+                        <h3>Сообщества</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Находите и создавайте сообщества по интересам :</p>
+                        <ul>
+                            <li>Новые знакомства</li>
+                            <li>Удобная комунникация</li>
+                            <li>Приятное общение</li>
+                            <li>Приятная атмосфера</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="card-header">
+                        <i class="fas fa-handshake"></i>
+                        <h3>Знакомства</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Находите людей со схожими интересами:</p>
+                        <ul>
+                            <li>Умный подбор партнеров</li>
+                            <li>Безопасное общение</li>
+                            <li>Продвинутая система рейтинга</li>
+                            <li>Отбор при помощи свайпов</li>
+                        </ul>
+
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Карьера</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Развивайте профессиональные навыки:</p>
+                        <ul>
+                            <li>Поиск работы и стажировок</li>
+                            <li>Честные работодатели</li>
+                            <li>Менторство и коучинг</li>
+                            <li>Карьерные консультации</li>
+                        </ul>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Готовы начать?</h2>
+                <p>Присоединяйтесь к миллионам пользователей, которые уже нашли друзей, любовь и работу на Volan</p>
+                <a href="{% url 'login-page' %}" class="btn-cta">
+                    <i class="fas fa-user-plus"></i>
+                    Создать аккаунт
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Volan</h3>
+                    <p>Универсальная платформа для общения, знакомств и карьерного роста. Присоединяйтесь к нашему сообществу!</p>
+
+                </div>
+
+
+                <div class="footer-column">
+                    <h3>Контакты</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i>Адрес: Красноармейская ул., 11, Ростов-на-Дону, Ростовская обл.</li>
+                        <li><i class="fas fa-phone"></i> +7 863 267-49-15</li>
+                        <li><i class="fas fa-envelope"></i> warboy4ek@gmail.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 Volan. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple animations and interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if(targetId === '#') return;
+
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
