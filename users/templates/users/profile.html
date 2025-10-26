@@ -1,0 +1,494 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль и навыки</title>
+    <link rel="stylesheet" href="{% static 'users/css/profile.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Мой профиль</h1>
+
+        <!-- Секция профиля -->
+        <div class="profile-section">
+            <div class="profile-header">
+                <div class="avatar-container">
+                    <div class="avatar" id="avatar-preview">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="avatar-upload" id="avatar-upload-btn">
+                        Сменить аватар
+                    </div>
+                    <input type="file" id="avatar-input" accept="image/*">
+                </div>
+
+                <div class="profile-info">
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label for="name">Имя</label>
+                            <input type="text" id="name" value="Пацетко">
+                        </div>
+                        <div class="form-group">
+                            <label for="rating">Рейтинг</label>
+                            <input type="text" id="rating" value="5/5">
+                        </div>
+                        <div class="form-group">
+                            <label for="experience">Стаж (лет)</label>
+                            <input type="number" id="experience" value="5" min="0" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="specialization">Специализация</label>
+                            <select id="specialization">
+                                <option>Frontend разработчик</option>
+                                <option>Backend разработчик</option>
+                                <option>Fullstack разработчик</option>
+                                <option>Дизайнер</option>
+                                <option>Аналитик</option>
+                                <option selected>Разработчик</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="about">О себе</label>
+                            <textarea id="about">Живопись, запах старых книг, атмосферные фотосессии на пленку, писать тексты под дождь и находить красоту в простых моментах. Живу образами и эмоциями</textarea>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value">15</div>
+                            <div class="stat-label">Проектов</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">Наград</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">98%</div>
+                            <div class="stat-label">Успешности</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Секция навыков -->
+        <div class="section">
+            <h2>Языки программирования
+                <button class="add-btn" onclick="addSkill('programming-list')">+ Добавить</button>
+            </h2>
+            <ul id="programming-list">
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">С#</div>
+                        <div class="progress-container">
+                            <div class="progress-bar csharp" style="width: 85%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">85%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="85" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">Python</div>
+                        <div class="progress-container">
+                            <div class="progress-bar python" style="width: 75%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">75%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="75" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">PHP</div>
+                        <div class="progress-container">
+                            <div class="progress-bar php" style="width: 60%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">60%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="60" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Дизайн
+                <button class="add-btn" onclick="addSkill('design-list')">+ Добавить</button>
+            </h2>
+            <ul id="design-list">
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">Figma</div>
+                        <div class="progress-container">
+                            <div class="progress-bar figma" style="width: 90%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">90%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="90" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">Photoshop</div>
+                        <div class="progress-container">
+                            <div class="progress-bar photoshop" style="width: 70%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">70%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="70" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">Illustrator</div>
+                        <div class="progress-container">
+                            <div class="progress-bar illustrator" style="width: 65%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">65%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="65" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Бизнес
+                <button class="add-btn" onclick="addSkill('business-list')">+ Добавить</button>
+            </h2>
+            <ul id="business-list">
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">Аналитика</div>
+                        <div class="progress-container">
+                            <div class="progress-bar analytics" style="width: 80%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">80%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="80" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <div class="skill-item">
+                        <div class="skill-name editable" onclick="editSkillName(this)">Маркетинг</div>
+                        <div class="progress-container">
+                            <div class="progress-bar marketing" style="width: 70%"></div>
+                        </div>
+                        <div class="skill-percent editable" onclick="editSkillPercent(this)">70%</div>
+                        <div class="controls">
+                            <input type="range" min="0" max="100" value="70" class="percent-slider" oninput="updateSkillPercent(this)" style="width: 80px;">
+                            <button class="remove-btn" onclick="removeSkill(this)">×</button>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <div class="chats-section">
+            <h2>Чаты</h2>
+            <ul>
+                <li>Поиск</li>
+                <li>Профиль</li>
+                <li>Настройки</li>
+            </ul>
+        </div>
+
+        <button class="save-btn" onclick="saveAllData()">Сохранить все изменения</button>
+    </div>
+<script>
+    const API_BASE = '/api/auth';
+
+    // Загрузка профиля
+    async function loadProfile() {
+        try {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                alert('Сначала войдите в систему!');
+                window.location.href = '/login/';
+                return;
+            }
+
+            console.log('Загружаю профиль...');
+            const response = await fetch(`${API_BASE}/profile/`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.status === 401) {
+                localStorage.removeItem('access_token');
+                window.location.href = '/login/';
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const userData = await response.json();
+            console.log('Данные пользователя:', userData);
+            displayProfile(userData);
+
+        } catch (error) {
+            console.error('Ошибка загрузки профиля:', error);
+            showNotification('Ошибка загрузки профиля', 'error');
+        }
+    }
+
+    // Отображение профиля
+    function displayProfile(user) {
+        document.getElementById('name').value = user.first_name || '';
+        document.getElementById('rating').value = `${user.rating || 0}/5`;
+        document.getElementById('experience').value = user.experience || 0;
+        document.getElementById('specialization').value = user.specialization || '';
+        document.getElementById('about').value = user.description || '';
+
+        // Аватар
+        const avatarPreview = document.getElementById('avatar-preview');
+        if (user.avatar) {
+            avatarPreview.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = user.avatar;
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '50%';
+            avatarPreview.appendChild(img);
+        }
+    }
+
+    // Сохранение профиля (текстовые данные)
+    async function saveProfile() {
+        try {
+            const token = localStorage.getItem('access_token');
+            const profileData = {
+                first_name: document.getElementById('name').value,
+                experience: parseInt(document.getElementById('experience').value) || 0,
+                specialization: document.getElementById('specialization').value,
+                description: document.getElementById('about').value
+            };
+
+            console.log('Отправляю данные:', profileData);
+
+            const response = await fetch(`${API_BASE}/profile/update/`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(profileData)
+            });
+
+            if (response.ok) {
+                const updatedUser = await response.json();
+                displayProfile(updatedUser);
+                showNotification('✅ Профиль успешно сохранен!');
+            } else {
+                const errorData = await response.json();
+                console.error('Ошибка сервера:', errorData);
+                showNotification('❌ Ошибка сохранения профиля', 'error');
+            }
+        } catch (error) {
+            console.error('Ошибка сети:', error);
+            showNotification('❌ Ошибка сети: ' + error.message, 'error');
+        }
+    }
+
+    // Загрузка аватарки
+    function setupAvatarUpload() {
+        const avatarInput = document.getElementById('avatar-input');
+        const avatarUploadBtn = document.getElementById('avatar-upload-btn');
+
+        avatarUploadBtn.addEventListener('click', function() {
+            avatarInput.click();
+        });
+
+        avatarInput.addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('avatar', file);
+
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE}/profile/update/`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        // НЕ указываем Content-Type для FormData!
+                    },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const updatedUser = await response.json();
+                    // Показываем новое превью аватарки
+                    const avatarPreview = document.getElementById('avatar-preview');
+                    avatarPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = updatedUser.avatar || URL.createObjectURL(file);
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '50%';
+                    avatarPreview.appendChild(img);
+
+                    showNotification('✅ Аватар обновлен!');
+                } else {
+                    showNotification('❌ Ошибка загрузки аватарки', 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки аватарки:', error);
+                showNotification('❌ Ошибка загрузки аватарки', 'error');
+            }
+        });
+    }
+
+    // Уведомления
+    function showNotification(message, type = 'success') {
+        const oldNotifications = document.querySelectorAll('.custom-notification');
+        oldNotifications.forEach(notif => notif.remove());
+
+        const notification = document.createElement('div');
+        notification.className = 'custom-notification';
+        notification.textContent = message;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 10000;
+            font-family: Arial, sans-serif;
+        `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }
+        }, 3000);
+    }
+
+    // Выход из системы
+    function setupLogout() {
+        const logoutBtn = document.createElement('button');
+        logoutBtn.textContent = 'Выйти';
+        logoutBtn.style.cssText = `
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1000;
+        `;
+        logoutBtn.onclick = function() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            window.location.href = '/';
+        };
+        document.body.appendChild(logoutBtn);
+    }
+
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Инициализация профиля...');
+
+        // Загружаем профиль
+        loadProfile();
+
+        // Настраиваем функционал
+        setupAvatarUpload();
+        setupLogout();
+
+        console.log('Профиль инициализирован');
+    });
+
+    // Глобальные функции для кнопок
+    window.saveAllData = function() {
+        saveProfile();
+    };
+
+    // Функции для навыков (упрощенные, пока без бэкенда)
+    window.addSkill = function(category) {
+        showNotification('📝 Функционал добавления навыков будет скоро!');
+    };
+
+    window.removeSkill = function(button) {
+        if (confirm('Удалить этот навык?')) {
+            button.closest('li').remove();
+            showNotification('Навык удален');
+        }
+    };
+
+    window.editSkillName = function(element) {
+        const newName = prompt('Введите новое название навыка:', element.textContent);
+        if (newName) {
+            element.textContent = newName;
+        }
+    };
+
+    window.editSkillPercent = function(element) {
+        const newPercent = prompt('Введите новый процент (0-100):', element.textContent.replace('%', ''));
+        if (newPercent !== null) {
+            let percent = parseInt(newPercent);
+            if (percent < 0) percent = 0;
+            if (percent > 100) percent = 100;
+
+            element.textContent = percent + '%';
+            const progressBar = element.closest('.skill-item').querySelector('.progress-bar');
+            const slider = element.closest('.skill-item').querySelector('.percent-slider');
+
+            if (progressBar) progressBar.style.width = percent + '%';
+            if (slider) slider.value = percent;
+        }
+    };
+
+    window.updateSkillPercent = function(slider) {
+        const percent = slider.value;
+        const parent = slider.closest('.skill-item');
+        const progressBar = parent.querySelector('.progress-bar');
+        const percentText = parent.querySelector('.skill-percent');
+
+        if (progressBar) progressBar.style.width = percent + '%';
+        if (percentText) percentText.textContent = percent + '%';
+    };
+</script>
+</body>
+</html>

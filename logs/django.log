@@ -1,0 +1,26 @@
+INFO 2025-10-26 10:00:15,264 autoreload 17708 6168 Watching for file changes with StatReloader
+INFO 2025-10-26 10:04:25,192 autoreload 17708 6168 C:\Users\q84ch\PycharmProjects\solversocial\solversocial\settings.py changed, reloading.
+INFO 2025-10-26 10:04:25,792 autoreload 18268 8056 Watching for file changes with StatReloader
+INFO 2025-10-26 10:04:30,973 basehttp 18268 11360 "GET / HTTP/1.1" 200 11010
+INFO 2025-10-26 10:04:33,250 basehttp 18268 11360 "GET /login/ HTTP/1.1" 200 17538
+INFO 2025-10-26 10:05:09,249 autoreload 18268 8056 C:\Users\q84ch\PycharmProjects\solversocial\solversocial\settings.py changed, reloading.
+INFO 2025-10-26 10:05:09,863 autoreload 7808 20260 Watching for file changes with StatReloader
+INFO 2025-10-26 12:09:25,153 autoreload 18604 17464 Watching for file changes with StatReloader
+INFO 2025-10-26 12:09:28,191 basehttp 18604 19692 "GET / HTTP/1.1" 200 11010
+INFO 2025-10-26 12:09:28,237 basehttp 18604 19692 "GET /static/main/css/volan.css HTTP/1.1" 304 0
+INFO 2025-10-26 12:09:35,970 basehttp 18604 19692 "GET /profile HTTP/1.1" 301 0
+INFO 2025-10-26 12:09:36,024 basehttp 18604 20316 "GET /profile/ HTTP/1.1" 200 21060
+INFO 2025-10-26 12:09:36,104 basehttp 18604 20316 "GET /static/users/css/profile.css HTTP/1.1" 200 7848
+INFO 2025-10-26 12:10:14,066 basehttp 18604 20316 "GET /profile/ HTTP/1.1" 200 28559
+INFO 2025-10-26 12:10:24,709 basehttp 18604 20316 "GET /profile/ HTTP/1.1" 200 28559
+INFO 2025-10-26 12:18:37,869 autoreload 9124 5400 Watching for file changes with StatReloader
+INFO 2025-10-26 12:18:50,397 basehttp 9124 7296 "GET / HTTP/1.1" 200 11010
+INFO 2025-10-26 12:18:53,857 basehttp 9124 7296 "GET /login/ HTTP/1.1" 200 17538
+INFO 2025-10-26 12:18:53,881 basehttp 9124 7296 "GET /static/users/css/login.css HTTP/1.1" 304 0
+WARNING 2025-10-26 12:19:34,868 log 9124 7296 Unauthorized: /api/auth/register/
+WARNING 2025-10-26 12:19:34,868 basehttp 9124 7296 "POST /api/auth/register/ HTTP/1.1" 401 82
+INFO 2025-10-26 12:19:45,213 basehttp 9124 7296 "GET /profile/ HTTP/1.1" 200 23377
+INFO 2025-10-26 12:19:45,244 basehttp 9124 7296 "GET /static/users/css/profile.css HTTP/1.1" 304 0
+INFO 2025-10-26 12:19:47,185 basehttp 9124 7296 "GET /login/ HTTP/1.1" 200 17538
+INFO 2025-10-26 12:22:24,776 autoreload 9124 5400 C:\Users\q84ch\PycharmProjects\solversocial\users\serializers.py changed, reloading.
+INFO 2025-10-26 12:22:25,616 autoreload 17928 19216 Watching for file changes with StatReloader
