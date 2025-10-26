@@ -1,125 +1,174 @@
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from users.models import User
+from sklearn.neighbors import BallTree
+import joblib
+from django.db.models import Q
+from users.models import User, UserSkill, UserInterest
+import redis
+import json
 
 
-class MLMatcher:
+class AdvancedMLMatcher:
     def __init__(self):
-        self.skill_vectorizer = TfidfVectorizer()
-        self.interest_vectorizer = TfidfVectorizer()
+        self.skill_vectorizer = TfidfVectorizer(max_features=1000)
+        self.interest_vectorizer = TfidfVectorizer(max_features=1000)
+        self.redis_client = redis.Redis(host='localhost', port=6379, db=0)
+        self._build_feature_cache()
+
+    def _build_feature_cache(self):
+        cache_key = "user_features"
+        if not self.redis_client.exists(cache_key):
+            users = User.objects.prefetch_related('skills', 'interests')
+            features = {}
+
+            for user in users:
+                features[user.id] = {
+                    'skills': " ".join([s.name for s in user.skills.all()]),
+                    'interests': " ".join([i.name for i in user.interests.all()]),
+                    'location': user.location or "",
+                    'goals': getattr(user, 'goals', '')
+                }
+
+            self.redis_client.set(cache_key, json.dumps(features))
+
+    def _get_candidate_users(self, user, context, limit=1000):
+
+        base_query = User.objects.exclude(id=user.id)
+
+        # Контекстно-зависимая фильтрация
+        if context == 'mentoring':
+            # Для менторства ищем опытных пользователей
+            candidates = base_query.filter(
+                skills__level='expert'
+            ).distinct()[:limit]
+        elif context == 'learning':
+            # Для обучения ишем терпеливых
+            candidates = base_query.filter(
+                Q(interests__name='teaching') | Q(interests__name='mentoring')
+            )[:limit]
+        else:
+            # Общий случай - случайная выборка + по локации
+            candidates = base_query.order_by('?')[:limit]
+
+        return candidates
 
     def calculate_compatibility(self, user1, user2, context='friendship'):
-        skill_similarity = self._calculate_skill_similarity(user1, user2)
-        interest_similarity = self._calculate_interest_similarity(user1, user2)
-        goal_similarity = self._calculate_goal_similarity(user1, user2, context)
-        location_similarity = self._calculate_location_similarity(user1, user2)
+        """Улучшенный расчет совместимости с кэшированием"""
+        cache_key = f"compatibility:{user1.id}:{user2.id}:{context}"
+        cached = self.redis_client.get(cache_key)
 
-        weights = self._get_weights_for_context(context)
+        if cached:
+            return json.loads(cached)
+
+        # Получаем фичи из кэша
+        features = json.loads(self.redis_client.get("user_features"))
+        user1_feats = features.get(user1.id, {})
+        user2_feats = features.get(user2.id, {})
+
+        skill_similarity = self._calculate_advanced_skill_similarity(
+            user1_feats.get('skills', ''),
+            user2_feats.get('skills', '')
+        )
+
+        interest_similarity = self._calculate_interest_similarity(
+            user1_feats.get('interests', ''),
+            user2_feats.get('interests', '')
+        )
+
+        goal_compatibility = self._calculate_goal_compatibility(user1, user2, context)
+        location_similarity = self._calculate_location_similarity(user1, user2)
+        behavior_similarity = self._calculate_behavior_similarity(user1, user2)
+
+        weights = self._get_advanced_weights(context)
 
         total_score = (
                 skill_similarity * weights['skill'] +
                 interest_similarity * weights['interest'] +
-                goal_similarity * weights['goal'] +
-                location_similarity * weights['location']
+                goal_compatibility * weights['goal'] +
+                location_similarity * weights['location'] +
+                behavior_similarity * weights['behavior']
         )
 
-        return {
+        result = {
             'total_score': total_score,
             'skill_score': skill_similarity,
             'interest_score': interest_similarity,
-            'goal_score': goal_similarity,
-            'location_score': location_similarity
+            'goal_score': goal_compatibility,
+            'location_score': location_similarity,
+            'behavior_score': behavior_similarity
         }
 
-    def _calculate_skill_similarity(self, user1, user2):
-        skills1 = " ".join([skill.name for skill in user1.skills.all()])
-        skills2 = " ".join([skill.name for skill in user2.skills.all()])
 
+        self.redis_client.setex(cache_key, 3600, json.dumps(result))
+        return result
+
+    def _calculate_advanced_skill_similarity(self, skills1, skills2):
+        """Улучшенное сравнение навыков с учетом уровней"""
         if not skills1.strip() or not skills2.strip():
             return 0.0
 
         try:
+
             vectors = self.skill_vectorizer.fit_transform([skills1, skills2])
-            return cosine_similarity(vectors[0:1], vectors[1:2])[0][0]
-        except:
+            similarity = cosine_similarity(vectors[0:1], vectors[1:2])[0][0]
+
+
+            skills1_set = set(skills1.split())
+            skills2_set = set(skills2.split())
+            exact_matches = len(skills1_set.intersection(skills2_set))
+
+            if exact_matches > 0:
+                similarity += exact_matches * 0.1
+
+            return min(similarity, 1.0)
+        except Exception as e:
+            print(f"Error in skill similarity: {e}")
             return 0.0
 
-    def _calculate_interest_similarity(self, user1, user2):
-        interests1 = " ".join([interest.name for interest in user1.interests.all()])
-        interests2 = " ".join([interest.name for interest in user2.interests.all()])
-
-        if not interests1.strip() or not interests2.strip():
-            return 0.0
-
-        try:
-            vectors = self.interest_vectorizer.fit_transform([interests1, interests2])
-            return cosine_similarity(vectors[0:1], vectors[1:2])[0][0]
-        except:
-            return 0.0
-
-    def _calculate_goal_similarity(self, user1, user2, context):
-        user1_interests = set(user1.interests.values_list('name', flat=True))
-        user2_interests = set(user2.interests.values_list('name', flat=True))
-
-        if context in user1_interests and context in user2_interests:
-            return 1.0
-        elif context in user1_interests or context in user2_interests:
-            return 0.5
-        return 0.0
-
-    def _calculate_location_similarity(self, user1, user2):
-        if user1.location and user2.location:
-            if user1.location.lower() == user2.location.lower():
-                return 1.0
+    def _calculate_behavior_similarity(self, user1, user2):
+        """Сравнение поведенческих паттернов"""
+        # Можно добавить анализ:
+        # - Активность в чатах
+        # - Количество принятых мэтчей
+        # - Время ответа на сообщения
+        # Пока возвращаем базовое значение
         return 0.5
 
-    def _get_weights_for_context(self, context):
+    def _get_advanced_weights(self, context):
+
         weights_map = {
-            'friendship': {'skill': 0.2, 'interest': 0.5, 'goal': 0.2, 'location': 0.1},
-            'project': {'skill': 0.5, 'interest': 0.2, 'goal': 0.2, 'location': 0.1},
-            'learning': {'skill': 0.3, 'interest': 0.4, 'goal': 0.2, 'location': 0.1},
-            'mentoring': {'skill': 0.6, 'interest': 0.2, 'goal': 0.1, 'location': 0.1},
-            'job': {'skill': 0.7, 'interest': 0.1, 'goal': 0.1, 'location': 0.1},
+            'friendship': {'skill': 0.15, 'interest': 0.4, 'goal': 0.2, 'location': 0.15, 'behavior': 0.1},
+            'project': {'skill': 0.4, 'interest': 0.2, 'goal': 0.2, 'location': 0.1, 'behavior': 0.1},
+            'learning': {'skill': 0.25, 'interest': 0.3, 'goal': 0.2, 'location': 0.15, 'behavior': 0.1},
+            'mentoring': {'skill': 0.5, 'interest': 0.15, 'goal': 0.15, 'location': 0.1, 'behavior': 0.1},
+            'job': {'skill': 0.6, 'interest': 0.1, 'goal': 0.15, 'location': 0.05, 'behavior': 0.1},
+            'dating': {'skill': 0.1, 'interest': 0.5, 'goal': 0.2, 'location': 0.15, 'behavior': 0.05},
         }
-        return weights_map.get(context, {'skill': 0.3, 'interest': 0.3, 'goal': 0.2, 'location': 0.2})
+        return weights_map.get(context, {'skill': 0.3, 'interest': 0.3, 'goal': 0.2, 'location': 0.1, 'behavior': 0.1})
 
     def find_recommendations(self, user, context='friendship', limit=10):
-        excluded_users = user.sent_matches.values_list('user_to_id', flat=True)
-        potential_matches = User.objects.exclude(
-            id__in=excluded_users
-        ).exclude(
-            id=user.id
-        ).prefetch_related('skills', 'interests')[:200]
+        try:
 
-        recommendations = []
+            candidates = self._get_candidate_users(user, context, limit=500)
 
-        for potential_match in potential_matches:
-            scores = self.calculate_compatibility(user, potential_match, context)
 
-            if scores['total_score'] > 0.3:
-                recommendations.append({
-                    'user': {
-                        'id': potential_match.id,
-                        'first_name': potential_match.first_name,
-                        'last_name': potential_match.last_name,
-                        'avatar': potential_match.avatar.url if potential_match.avatar else None,
-                        'description': potential_match.description,
-                        'skills': list(potential_match.skills.values('name', 'level')),
-                        'interests': list(potential_match.interests.values('name', 'category'))
-                    },
-                    'scores': scores,
-                    'reasons': self._get_match_reasons(scores)
-                })
+            scored_candidates = []
+            for candidate in candidates:
+                scores = self.calculate_compatibility(user, candidate, context)
 
-        return sorted(recommendations, key=lambda x: x['scores']['total_score'], reverse=True)[:limit]
+                if scores['total_score'] > 0.2:
+                    scored_candidates.append({
+                        'user': candidate,
+                        'scores': scores,
+                        'reasons': self._get_match_reasons(user, candidate, scores)
+                    })
 
-    def _get_match_reasons(self, scores):
-        reasons = []
-        if scores['skill_score'] > 0.6:
-            reasons.append("Схожие навыки")
-        if scores['interest_score'] > 0.6:
-            reasons.append("Общие интересы")
-        if scores['goal_score'] > 0.5:
-            reasons.append("Совпадающие цели")
-        return reasons
+            # Шаг 3: Сортировка и возврат результатов
+            scored_candidates.sort(key=lambda x: x['scores']['total_score'], reverse=True)
+
+            return scored_candidates[:limit]
+
+        except Exception as e:
+            print(f"Error in recommendation engine: {e}")
+            return []

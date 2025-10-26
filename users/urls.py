@@ -2,7 +2,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('register/', views.register, name='register'),  # POST /api/auth/register/
-    path('login/', views.login_view, name='login'),      # POST /api/auth/login/
-    path('profile/', views.UserProfileView.as_view(), name='profile'),  # GET/PUT /api/auth/profile/
+    path('register/', views.register, name='register'),
+    path('login/', views.login_view, name='login'),
+    path('profile/', views.UserProfileView.as_view(), name='profile'),
+    path('profile/update/', views.update_profile, name='update-profile'),
 ]

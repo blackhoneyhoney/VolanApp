@@ -1,7 +1,0 @@
-7. В шаблонах используйте тег trans
-html
-{% load i18n %}
-
-<h1>{% trans "Профиль пользователя" %}</h1>
-<p>{% trans "Имя" %}: {{ user.first_name }}</p>
-<p>{% trans "Фамилия" %}: {{ user.last_name }}</p>

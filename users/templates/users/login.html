@@ -175,85 +175,231 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Form toggle functionality
-            const toggleOptions = document.querySelectorAll('.toggle-option');
-            const authForms = document.querySelectorAll('.auth-form');
-            const switchToRegister = document.querySelector('.switch-to-register');
-            const switchToLogin = document.querySelector('.switch-to-login');
+    const API_BASE = '/api/auth';
 
-            function switchForm(formType) {
-                // Update toggle buttons
-                toggleOptions.forEach(option => {
-                    if (option.dataset.form === formType) {
-                        option.classList.add('active');
-                    } else {
-                        option.classList.remove('active');
-                    }
-                });
+    // Функции для работы с API
+    async function registerUser(userData) {
+        try {
+            console.log('Отправка данных регистрации:', userData);
 
-                // Update forms
-                authForms.forEach(form => {
-                    if (form.id === `${formType}-form`) {
-                        form.classList.add('active');
-                    } else {
-                        form.classList.remove('active');
-                    }
-                });
+            const response = await fetch(`${API_BASE}/register/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(userData)
+            });
+
+            const data = await response.json();
+            console.log('Ответ сервера:', data);
+
+            if (response.ok) {
+                // Сохраняем токен
+                localStorage.setItem('access_token', data.access);
+                localStorage.setItem('refresh_token', data.refresh);
+                showMessage('Регистрация успешна! Перенаправление...', 'success');
+
+                // Перенаправляем на главную страницу
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            } else {
+                const errorMsg = data.email?.[0] || data.password?.[0] || data.non_field_errors?.[0] || 'Ошибка регистрации';
+                showMessage(errorMsg, 'error');
             }
+        } catch (error) {
+            console.error('Ошибка сети:', error);
+            showMessage('Ошибка сети: ' + error.message, 'error');
+        }
+    }
 
+    async function loginUser(credentials) {
+        try {
+            console.log('Отправка данных входа:', credentials);
+
+            const response = await fetch(`${API_BASE}/login/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(credentials)
+            });
+
+            const data = await response.json();
+            console.log('Ответ сервера:', data);
+
+            if (response.ok) {
+                // Сохраняем токен
+                localStorage.setItem('access_token', data.access);
+                localStorage.setItem('refresh_token', data.refresh);
+                showMessage('Вход успешен! Перенаправление...', 'success');
+
+                // Перенаправляем на главную страницу
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            } else {
+                const errorMsg = data.non_field_errors?.[0] || data.detail || 'Ошибка входа';
+                showMessage(errorMsg, 'error');
+            }
+        } catch (error) {
+            console.error('Ошибка сети:', error);
+            showMessage('Ошибка сети: ' + error.message, 'error');
+        }
+    }
+
+    function showMessage(message, type) {
+        // Удаляем предыдущие сообщения
+        const existingMessages = document.querySelectorAll('.error-message, .success-message');
+        existingMessages.forEach(msg => msg.remove());
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = type === 'error' ? 'error-message' : 'success-message';
+        messageDiv.textContent = message;
+        messageDiv.style.padding = '10px';
+        messageDiv.style.margin = '10px 0';
+        messageDiv.style.borderRadius = '5px';
+        messageDiv.style.textAlign = 'center';
+
+        if (type === 'error') {
+            messageDiv.style.background = '#ffebee';
+            messageDiv.style.color = '#c62828';
+            messageDiv.style.border = '1px solid #ffcdd2';
+        } else {
+            messageDiv.style.background = '#e8f5e8';
+            messageDiv.style.color = '#2e7d32';
+            messageDiv.style.border = '1px solid #c8e6c9';
+        }
+
+        // Добавляем сообщение перед формой
+        const activeForm = document.querySelector('.auth-form.active');
+        const formTitle = activeForm.querySelector('.form-title');
+        activeForm.insertBefore(messageDiv, formTitle.nextSibling);
+
+        // Автоматически удаляем через 5 секунд
+        setTimeout(() => {
+            if (messageDiv.parentNode) {
+                messageDiv.remove();
+            }
+        }, 5000);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Form toggle functionality
+        const toggleOptions = document.querySelectorAll('.toggle-option');
+        const authForms = document.querySelectorAll('.auth-form');
+        const switchToRegister = document.querySelector('.switch-to-register');
+        const switchToLogin = document.querySelector('.switch-to-login');
+
+        function switchForm(formType) {
+            // Update toggle buttons
             toggleOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    switchForm(this.dataset.form);
-                });
+                if (option.dataset.form === formType) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
             });
 
-            switchToRegister.addEventListener('click', function(e) {
-                e.preventDefault();
-                switchForm('register');
+            // Update forms
+            authForms.forEach(form => {
+                if (form.id === `${formType}-form`) {
+                    form.classList.add('active');
+                } else {
+                    form.classList.remove('active');
+                }
             });
+        }
 
-            switchToLogin.addEventListener('click', function(e) {
-                e.preventDefault();
-                switchForm('login');
-            });
-
-            // Password visibility toggle
-            const togglePasswordButtons = document.querySelectorAll('.toggle-password');
-
-            togglePasswordButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const input = this.previousElementSibling;
-                    const icon = this.querySelector('i');
-
-                    if (input.type === 'password') {
-                        input.type = 'text';
-                        icon.classList.remove('fa-eye');
-                        icon.classList.add('fa-eye-slash');
-                    } else {
-                        input.type = 'password';
-                        icon.classList.remove('fa-eye-slash');
-                        icon.classList.add('fa-eye');
-                    }
-                });
-            });
-
-            // Form submission
-            const loginForm = document.getElementById('login-form');
-            const registerForm = document.getElementById('register-form');
-
-            loginForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                // Here you would typically handle login logic
-                alert('Вход выполнен! В реальном приложении здесь была бы авторизация.');
-            });
-
-            registerForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                // Here you would typically handle registration logic
-                alert('Регистрация завершена! В реальном приложении здесь была бы регистрация.');
+        toggleOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                switchForm(this.dataset.form);
             });
         });
-    </script>
+
+        switchToRegister.addEventListener('click', function(e) {
+            e.preventDefault();
+            switchForm('register');
+        });
+
+        switchToLogin.addEventListener('click', function(e) {
+            e.preventDefault();
+            switchForm('login');
+        });
+
+        // Password visibility toggle
+        const togglePasswordButtons = document.querySelectorAll('.toggle-password');
+
+        togglePasswordButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const input = this.previousElementSibling;
+                const icon = this.querySelector('i');
+
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        });
+
+        // Form submission - ЗАМЕНИ ЭТУ ЧАСТЬ
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+
+        // Login Form Submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) {
+                showMessage('Заполните все поля', 'error');
+                return;
+            }
+
+            loginUser({ email, password });
+        });
+
+        // Register Form Submission
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const password_confirm = document.getElementById('register-confirm').value;
+            const first_name = document.getElementById('register-username').value;
+
+            // Простая валидация
+            if (!email || !password || !password_confirm || !first_name) {
+                showMessage('Заполните все поля', 'error');
+                return;
+            }
+
+            if (password !== password_confirm) {
+                showMessage('Пароли не совпадают', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('Пароль должен быть не менее 6 символов', 'error');
+                return;
+            }
+
+            registerUser({
+                email,
+                password,
+                password_confirm,
+                first_name,
+                last_name: ''  // Можно оставить пустым
+            });
+        });
+    });
+</script>
 </body>
 </html>

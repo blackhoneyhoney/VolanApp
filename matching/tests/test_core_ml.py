@@ -6,7 +6,7 @@ import os
 # Добавляем путь к проекту
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from matching.ml_core import CoreMLMatcher
+from matching.tests.ml_core import CoreMLMatcher
 
 
 class TestCoreML(unittest.TestCase):
